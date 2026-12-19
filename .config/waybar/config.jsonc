@@ -1,0 +1,117 @@
+// Source: https://github.com/OriginCode/dotfiles
+// -*- mode: jsonc -*-
+{
+    "layer": "top",
+    "position": "bottom",
+    //"exclusive": false, // allows windows to go under the bar	
+    "passthrough": false,
+    "ipc": true,
+    "height": 32, 
+    "spacing": 5,
+    // Active outputs
+    "output": ["HDMI-A-1", "eDP-1", "DP-1"],
+
+    "modules-left": [
+        "sway/workspaces",
+        "sway/mode",
+        "sway/scratchpad"
+    ],
+    "modules-center": [
+        "sway/window"
+    ],
+    "modules-right": [
+	"tray",	
+        "idle_inhibitor",
+        "load",
+        "wireplumber",
+        "backlight",
+        "clock#date",
+	"clock#time",	
+        "battery"
+    ],
+
+   "sway/workspaces": {
+      "all-outputs": true,
+      "format": "{name}",
+      "strip-workspace-numbers": false,	 	
+      "on-click": "activate"
+    },
+
+    "sway/window": {
+        "format": "{title}",
+        "max-length": 40,
+        "all-outputs": true
+    },
+
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "",
+            "deactivated": ""
+        }
+    },
+
+    "sway/mode": {
+        "format": "{}"
+    },
+
+    "sway/scratchpad": {
+        "format": "{icon} {count}",
+        "show-empty": false,
+        "format-icons": ["", ""],
+        "tooltip": true,
+        "tooltip-format": "{app}: {title}"
+    },
+
+    "tray": {
+        "icon-size": 14,
+        "spacing": 10
+    },
+
+    "load": {
+        "format": " {}"
+    },
+
+
+    "clock#date": {
+        "format": "󰃭 {:%Y-%m-%d}", 
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+    },
+
+    // Time Module
+    "clock#time": {
+        "format": "󱑊 {:%H:%M:%S}",
+        "interval": 1 // Updates every second for the seconds counter
+    },
+
+    "backlight": {
+        "format": "{icon} {percent}%",
+        "format-icons": ["", "", "", "", "", "", "", "", ""]
+    },
+
+    "battery": {
+        "states": {
+            "warning": 30,
+            "critical": 15
+        },
+        "format": "{icon} {capacity}%",
+        "format-full": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-plugged": " {capacity}%",
+        "format-alt": "{icon} {time}",
+        "format-icons": ["", "", "", "", ""]
+    },
+
+    "wireplumber": {
+        "scroll-step": 5,
+        "format": "{icon} {volume}%",
+        "format-bluetooth": "{icon} {volume}% ",
+        "format-muted": "",
+        "format-icons": {
+            "headphone": "",
+            "default": ["", "", ""]
+        },
+	"on-click": "pavucontrol"	
+        //"on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    }
+}

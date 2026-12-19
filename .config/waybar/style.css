@@ -1,0 +1,151 @@
+/* Global Reset and Font */
+* {
+    font-size: 14px;
+    border-radius: 10px;
+    font-family: FontAwesome, monospace;
+}
+/*
+window#waybar {
+    background-color: transparent;
+    color: #ebdbb2;
+}
+*/
+
+window#waybar {
+    background-color: transparent;
+    color: #ebdbb2;
+    
+}
+
+
+/* Base spacing for all module groups */
+.modules-right, .modules-center, .modules-left {
+    margin: 2px 4px;
+}
+
+
+/* --- WORKSPACES PILL --- */
+#workspaces {
+    background-color: #282828;
+    margin-right: 5px;
+    border-radius: 10px;
+}
+/*
+#workspaces button {
+    padding: 0 8px;
+    color: #ebdbb2;
+    background: transparent;
+    border-radius: 0; 
+}
+*/
+
+#workspaces button {
+    padding: 0 12px; /* Increased horizontal padding for text */
+    color: #ebdbb2;
+    background: transparent;
+    border-radius: 0;
+    /*transition: all 0.2s ease-in-out;*/
+}
+
+#workspaces button.focused {
+    background-color: #665c54;
+    color: #fabd2f; /* Optional: make the focused text pop a bit more */
+}
+
+/* Fixes the "one side not rounded" issue by rounding only the outer edges */
+#workspaces button:first-child {
+    border-radius: 10px 0 0 10px;
+}
+
+#workspaces button:last-child {
+    border-radius: 0 10px 10px 0;
+}
+
+/* If only one workspace exists, round everything */
+#workspaces button:only-child {
+    border-radius: 10px;
+}
+
+/*
+#workspaces button.focused {
+    background-color: #665c54;
+}
+*/
+
+#workspaces button.urgent {
+    background-color: #cc241d;
+    color: #ebdbb2;
+}
+
+
+/* --- STANDARD MODULE BLOBS --- */
+/* Unified all modules to use 10px rounded "pills" */
+#idle_inhibitor,
+#scratchpad,
+#mode,
+#window,
+#load,
+#wireplumber,
+#backlight,
+#battery,
+#clock.date,
+#clock.time {
+    padding: 0 10px;
+    background-color: #282828;
+    color: #ebdbb2;
+    margin: 2px 3px;
+    border-radius: 10px;
+}
+
+/* --- SPECIAL MODULE STATES --- */
+#clock.time {
+    background-color: #458588; /* Distinct color for time */
+    color: #282828;
+}
+
+#battery.charging, #battery.plugged {
+    background-color: #98971a;
+    color: #282828;
+}
+
+#battery.critical:not(.charging) {
+    background-color: #cc241d;
+    color: #ebdbb2;
+    animation: blink 0.5s steps(12) infinite alternate;
+}
+
+#wireplumber.muted {
+    background-color: #458588;
+}
+
+/* --- TRAY LOGIC --- */
+/* Tray is transparent by default so it doesn't leave a ghost box */
+#tray {
+    background-color: transparent;
+    padding: 0 8px;
+    margin: 2px 3px;
+}
+
+/* Individual icons inside the tray get the background pill instead */
+#tray > .passive,
+#tray > .active,
+#tray > .needs-attention {
+    background-color: #282828;
+    padding: 0 5px;
+    border-radius: 5px;
+}
+
+/* --- HIDE RULES --- */
+#scratchpad.empty,
+#tray.empty {
+    background-color: transparent;
+    padding: 0;
+    margin: 0;
+}
+
+@keyframes blink {
+    to {
+        background-color: #282828;
+        color: #ebdbb2;
+    }
+}

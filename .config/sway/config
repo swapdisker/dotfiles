@@ -1,0 +1,333 @@
+# Default config for sway
+#
+# Copy this to ~/.config/sway/config and edit it to your liking.
+#
+# Read `man 5 sway` for a complete reference.
+
+### Variables
+#
+# Logo key. Use Mod1 for Alt.
+set $mod Mod4
+# Home row direction keys, like vim
+set $left h
+set $down j
+set $up k
+set $right l
+# Your preferred terminal emulator
+set $term foot
+# Your preferred application launcher
+set $menu rofi -show drun
+
+### Output configuration
+#
+# Default wallpaper (more resolutions are available in /run/current-system/sw/share/backgrounds/sway/)
+output * bg /home/cisco/Pictures/Wallpapers/forest.png fill
+
+# This is so Nautilus can get the paths for the default apps correctly
+exec dbus-update-activation-environment PATH
+
+
+output eDP-1 scale 1.5 pos 0 0
+output HDMI-A-1 mode 1920x1080@144.001Hz pos 1920 0
+# This seems to bug out the monitor
+#output HDMI-A-1 adaptive_sync on
+
+#
+# Example configuration:
+#
+#   output HDMI-A-1 resolution 1920x1080 position 1920,0
+#
+# You can get the names of your outputs by running: swaymsg -t get_outputs
+
+### Idle configuration
+#
+# Example configuration:
+#
+exec swayidle -w \
+         timeout 300 'swaylock -f -c 000000' \
+         timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+         timeout 900 '[ "$(cat /sys/class/power_supply/AC/online)" = 0 ] && systemctl suspend-then-hibernate' \
+         before-sleep 'swaylock -f -c 000000'
+
+
+# This will lock your screen after 300 seconds of inactivity, then turn off
+# your displays after another 300 seconds, and turn your screens back on when
+# resumed. It will also lock your screen before your computer goes to sleep.
+
+
+# Rename workspaces script
+# This takes half a second to update to save CPU cycles
+
+
+### Input configuration
+#
+#Example configuration:
+
+
+input type:pointer {
+    # Adjust the speed/sensitivity. Range is from -1.0 to 1.0.
+    # 0.0 is the default. Positive values increase speed, negative decrease.
+    pointer_accel 0.5
+    
+    # Optional: Set the acceleration profile. 'flat' disables acceleration.
+    accel_profile flat 
+}
+
+
+
+
+  input type:touchpad {
+       dwt enabled
+       tap enabled
+       natural_scroll enabled
+       middle_emulation enabled
+       accel_profile flat
+       pointer_accel 0.5
+   }
+
+   input type:keyboard {
+       xkb_options caps:swapescape
+   }
+#
+# You can also configure each device individually.
+# Read `man 5 sway-input` for more information about this section.
+
+### Key bindings
+#
+# Basics:
+#
+    # Start a terminal
+    bindsym $mod+Return exec $term
+
+    # Kill focused window
+    bindsym $mod+Shift+q kill
+
+    # Start your launcher
+    bindsym $mod+d exec $menu
+
+    # Drag floating windows by holding down $mod and left mouse button.
+    # Resize them with right mouse button + $mod.
+    # Despite the name, also works for non-floating windows.
+    # Change normal to inverse to use left mouse button for resizing and right
+    # mouse button for dragging.
+    floating_modifier $mod normal
+
+    # Reload the configuration file
+    bindsym $mod+Shift+c reload
+
+    # Exit sway (logs you out of your Wayland session)
+    bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+#
+# Moving around:
+#
+    # Move your focus around
+    bindsym $mod+$left focus left
+    bindsym $mod+$down focus down
+    bindsym $mod+$up focus up
+    bindsym $mod+$right focus right
+    # Or use $mod+[up|down|left|right]
+#    bindsym $mod+Left focus left
+#    bindsym $mod+Down focus down
+#    bindsym $mod+Up focus up
+    #bindsym $mod+Right focus right
+
+    # Move the focused window with the same, but add Shift
+    bindsym $mod+Shift+$left move left
+    bindsym $mod+Shift+$down move down
+    bindsym $mod+Shift+$up move up
+    bindsym $mod+Shift+$right move right
+    # Ditto, with arrow keys
+    bindsym $mod+Shift+Left move left
+    bindsym $mod+Shift+Down move down
+    bindsym $mod+Shift+Up move up
+    bindsym $mod+Shift+Right move right
+#
+# Workspaces:
+#
+    # Switch to workspace
+    bindsym $mod+1 workspace number 1
+    bindsym $mod+2 workspace number 2
+    bindsym $mod+3 workspace number 3
+    bindsym $mod+4 workspace number 4
+    bindsym $mod+5 workspace number 5
+    bindsym $mod+6 workspace number 6
+    bindsym $mod+7 workspace number 7
+    bindsym $mod+8 workspace number 8
+    bindsym $mod+9 workspace number 9
+    bindsym $mod+0 workspace number 10
+    # Move focused container to workspace
+    bindsym $mod+Shift+1 move container to workspace number 1
+    bindsym $mod+Shift+2 move container to workspace number 2
+    bindsym $mod+Shift+3 move container to workspace number 3
+    bindsym $mod+Shift+4 move container to workspace number 4
+    bindsym $mod+Shift+5 move container to workspace number 5
+    bindsym $mod+Shift+6 move container to workspace number 6
+    bindsym $mod+Shift+7 move container to workspace number 7
+    bindsym $mod+Shift+8 move container to workspace number 8
+    bindsym $mod+Shift+9 move container to workspace number 9
+    bindsym $mod+Shift+0 move container to workspace number 10
+    # Note: workspaces can have any name you want, not just numbers.
+    # We just use 1-10 as the default.
+#
+# Layout stuff:
+#
+    # You can "split" the current object of your focus with
+    # $mod+b or $mod+v, for horizontal and vertical splits
+    # respectively.
+    bindsym $mod+b splith
+    bindsym $mod+v splitv
+
+    # Switch the current container between different layout styles
+    bindsym $mod+s layout stacking
+    bindsym $mod+w layout tabbed
+    bindsym $mod+e layout toggle split
+
+    # Make the current focus fullscreen
+    bindsym $mod+f fullscreen
+
+    # Toggle the current focus between tiling and floating mode
+    bindsym $mod+Shift+space floating toggle
+
+    # Swap focus between the tiling area and the floating area
+    bindsym $mod+space focus mode_toggle
+
+    # Move focus to the parent container
+    bindsym $mod+a focus parent
+#
+# Scratchpad:
+#
+    # Sway has a "scratchpad", which is a bag of holding for windows.
+    # You can send windows there and get them back later.
+
+    # Move the currently focused window to the scratchpad
+    bindsym $mod+Shift+minus move scratchpad
+
+    # Show the next scratchpad window or hide the focused scratchpad window.
+    # If there are multiple scratchpad windows, this command cycles through them.
+    bindsym $mod+minus scratchpad show
+#
+# Resizing containers:
+#
+mode "resize" {
+    # left will shrink the containers width
+    # right will grow the containers width
+    # up will shrink the containers height
+    # down will grow the containers height
+    bindsym $left resize shrink width 10px
+    bindsym $down resize grow height 10px
+    bindsym $up resize shrink height 10px
+    bindsym $right resize grow width 10px
+
+    # Ditto, with arrow keys
+    bindsym Left resize shrink width 10px
+    bindsym Down resize grow height 10px
+    bindsym Up resize shrink height 10px
+    bindsym Right resize grow width 10px
+
+    # Return to default mode
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+r mode "resize"
+#
+# Utilities:
+#
+    # Special keys to adjust volume via PulseAudio
+    bindsym --locked XF86AudioMute exec pactl set-sink-mute \@DEFAULT_SINK@ toggle
+    bindsym --locked XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1- --limit 1.0
+    bindsym --locked XF86AudioRaiseVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ --limit 1.0;
+    bindsym --locked XF86AudioMicMute exec pactl set-source-mute \@DEFAULT_SOURCE@ toggle
+    # Special keys to adjust brightness via brightnessctl
+    bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
+    bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
+    # Special key to take a screenshot with slurp
+    bindsym Print exec grim -g "$(slurp)" - | wl-copy 
+    # Lock the screen
+    bindsym $mod+Escape exec swaylock -f -c 000000
+
+#
+# Status Bar:
+#
+# Read `man 5 sway-bar` for more information about this sec 
+
+# --- BAR CONFIGURATION ---
+bar {
+    id bar-0
+    swaybar_command waybar    
+    mode hide
+    hidden_state hide
+    modifier Mod4
+}
+
+#default_border pixel 2
+#default_floating_border pixel 2
+smart_borders on
+
+
+# "pixel" means: show a border of 3px, but NO title bar text.
+# Sway automatically re-enables the title bar when you switch to Tabbed/Stacked mode.
+default_border pixel 2
+default_floating_border normal
+# Syntax: client.<class> <border> <background> <text> <indicator> <child_border>
+
+# Focused: The active window (Bright Honey Gold)
+client.focused          #E0A526 #E0A526 #3D2808 #E0A526 #E0A526
+
+# Focused Inactive: Focused, but not currently active (Muted Honey)
+client.focused_inactive #8A5E12 #8A5E12 #FFFFFF #8A5E12 #8A5E12
+
+# Unfocused: Windows you aren't using (Dark Brown/Grey)
+client.unfocused        #333333 #333333 #888888 #333333 #333333
+
+# Urgent: Alerts/Notifications (Reddish Amber)
+client.urgent           #BF4000 #BF4000 #FFFFFF #BF4000 #BF4000
+
+
+# Inner Gaps: The space between windows
+gaps inner 3
+
+# Outer Gaps: The space between the windows and the screen edge
+# (You usually want this to be 0 if you use smart_gaps, or equal to inner)
+gaps outer 3
+
+# Smart Gaps: Disables gaps when there is only one window on the workspace.
+# This matches your "smart_borders" setting perfectly.
+smart_gaps on
+
+
+# Set the Sway cursor for the seat (Sway native)
+seat seat0 xcursor_theme Adwaita 24
+
+# Set Environment Variables for apps (both Wayland and XWayland)
+exec_always {
+    # This environment variable fixes many XWayland apps
+    export XCURSOR_SIZE=24
+    export XCURSOR_THEME=Adwaita
+}
+
+# Reduce padding (top/bottom padding controls height)
+# Syntax: titlebar_padding horizontal vertical
+titlebar_padding 6 1
+
+# Reduce the border thickness around the titlebar
+titlebar_border_thickness 1
+
+# Use a smaller font (this is the main driver of height)
+font pango:FiraCode Medium 10
+
+# Bind Workspaces 1-5 to Laptop eDP
+workspace 1 output HDMI-A-1
+workspace 2 output HDMI-A-1
+workspace 3 output HDMI-A-1
+workspace 4 output HDMI-A-1
+workspace 5 output HDMI-A-1
+workspace 6 output HDMI-A-1
+
+# Bind Workspaces 6-10 to HDMI Monitor
+#workspace 6 output eDP-1
+workspace 7 output eDP-1
+workspace 8 output e-DP-1
+workspace 9 output e-DP-1
+workspace 10 output e-DP-1
+
+include /etc/sway/config.d/*
