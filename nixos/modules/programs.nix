@@ -142,6 +142,7 @@
     #libwacom
     xournalpp
     loupe
+    gh
     zotero
     #ntfs3g
     #helix
