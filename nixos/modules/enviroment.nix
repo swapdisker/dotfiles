@@ -5,12 +5,30 @@
   # Wayland hint for TWM enviroments
   #environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
+environment.systemPackages = [
+  (pkgs.writeShellScriptBin "rebuild" ''
+    set -euo pipefail
+    repo="$HOME/dotfiles"
+    cd "$repo"
+
+    git add -A                     # flakes only see files git tracks
+    sudo nixos-rebuild "''${2:-switch}" --flake "$repo/nixos#default"
+
+    # commit only if the rebuild succeeded and a message was given
+    if [ -n "''${1:-}" ]; then
+      git commit -m "$1" && echo "committed: $1"
+    fi
+  '')
+];
+
+
   # Session Variables setup as im not using a greeter
   environment.sessionVariables = {
     # Cleanly tell apps to use Wayland
     XDG_SESSION_TYPE = "wayland";
     XDG_CURRENT_DESKTOP = "sway";
-    #WLR_NO_HARDWARE_CURSORS = "1"; 
+    #WLR_NO_HARDWARE_CURSORS = "1";
+    WLR_RENDERER = "vulkan"; 
  
     # Fix for Java apps 
     _JAVA_AWT_WM_NONREPARENTING = "1";

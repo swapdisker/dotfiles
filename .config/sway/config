@@ -21,13 +21,13 @@ set $menu rofi -show drun
 ### Output configuration
 #
 # Default wallpaper (more resolutions are available in /run/current-system/sw/share/backgrounds/sway/)
-output * bg /home/cisco/Pictures/Wallpapers/forest.png fill
+output * bg /home/navi/Pictures/Wallpapers/forest.png fill
 
 # This is so Nautilus can get the paths for the default apps correctly
 exec dbus-update-activation-environment PATH
 
 
-output eDP-1 scale 1.5 pos 0 0
+output eDP-1 scale 1 pos 0 0
 output HDMI-A-1 mode 1920x1080@144.001Hz pos 1920 0
 # This seems to bug out the monitor
 #output HDMI-A-1 adaptive_sync on
@@ -228,6 +228,10 @@ mode "resize" {
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
+
+output eDP-1 color_profile icc /home/navi/dotfiles/.config/sway/boost-x105.icc
+
+
 bindsym $mod+r mode "resize"
 #
 # Utilities:
@@ -314,6 +318,7 @@ titlebar_border_thickness 1
 
 # Use a smaller font (this is the main driver of height)
 font pango:FiraCode Medium 10
+
 
 # Bind Workspaces 1-5 to Laptop eDP
 workspace 1 output HDMI-A-1

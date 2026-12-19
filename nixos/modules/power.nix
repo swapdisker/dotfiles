@@ -59,12 +59,12 @@ services.upower = {
 	  # Scaling governors
  	  # schedutil is chosen based on the concept of 
 	  # unpegging cpu clocks as it's done on 'powersave'
-          CPU_SCALING_GOVERNOR_ON_AC = "schedutil"; 
+          CPU_SCALING_GOVERNOR_ON_AC = "performance"; 
           CPU_SCALING_GOVERNOR_ON_BAT = "powersave";
 
           # The pstate driver acts based on these parameters
           CPU_ENERGY_PERF_POLICY_ON_BAT = "power"; # balance_power
-          CPU_ENERGY_PERF_POLICY_ON_AC = "balance_performance";
+          CPU_ENERGY_PERF_POLICY_ON_AC = "performance";
 
           CPU_MIN_PERF_ON_AC = 0;
           CPU_MAX_PERF_ON_AC = 100;
@@ -85,12 +85,12 @@ services.upower = {
           PCIE_ASPM_ON_BAT="powersupersave";
 
           # Optional: helps save long term battery health
-          START_CHARGE_THRESH_BAT0 = 85; # 40 and below it starts to charge
-          STOP_CHARGE_THRESH_BAT0 = 90; # 80 and above it stops charging
+         # START_CHARGE_THRESH_BAT0 = 85; # 40 and below it starts to charge
+         # STOP_CHARGE_THRESH_BAT0 = 90; # 80 and above it stops charging
 
           # iGPU Settings
-	  RADEON_DPM_STATE_ON_AC="performance";
-	  RADEON_DPM_STATE_ON_BAT="battery";
+	  #RADEON_DPM_STATE_ON_AC="performance";
+	  #RADEON_DPM_STATE_ON_BAT="battery";
 	
 	  # Misc
 	  #WIFI_PWR_ON_AC="off";

@@ -9,15 +9,16 @@
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  zramSwap.enable = true;
 
   boot = {
     # This causes TLP to fail and kernel panics related to cpufreq to pop
     #kernelModules = ["amd_pstate" "amd_pstate_ut"];
     kernelParams = [
-      "amd_pstate=active"
+      
       "quiet"
       "splash"
-      "amd_iommu=on"
+      "resume_offset=12854528"     
       #"pcie_aspm=off" # Explicitely disabled.
                       # Related to: ath11k_pci 0000:02:00.0: msdu_done bit in attention is not set
                       # If these isolate the kernel panic (BUG), try:
@@ -44,7 +45,7 @@
   # Simulates a webcam
   #boot.extraModulePackages = with config.boot.kernelPackages; [ v4l2loopback ];
   # Kernel package
-  #boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # Set your time zone.
   time.timeZone = "America/Lima";
@@ -60,6 +61,11 @@
 
   # SEC: nix only allowed for wheel group
   nix.settings.allowed-users = [ "@wheel" ];
+
+  swapDevices = [ { device = "/swap/swapfile"; } ];
+  boot.resumeDevice = "/dev/mapper/cryptroot";
+#  boot.kernelParams = [ "resume_offset=12854528" ];
+
 
   #Fix: System cant recover from sleep with a VM running
   #systemd.services.systemd-suspend.environment.SYSTEMD_SLEEP_FREEZE_USER_SESSIONS = "false";

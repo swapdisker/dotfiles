@@ -4,16 +4,16 @@
 
 
 #  programs.adb.enable = true;
-  #users.users.cisco.extraGroups = [ "adbusers" ];
+  #users.users.navi.extraGroups = [ "adbusers" ];
 #  environment.systemPackages = with pkgs; [ scrcpy ];
 
   # Define a user account. Don't forget to set a password with ‘passwd’.
   # Audio group provided by musnix in extraGroups
   # libvirtd allows virtualization
   # video allows usage of 'light' brightness change 
-  users.users.cisco = {
+  users.users.navi = {
     isNormalUser = true;
-    description = "cisco";
+    description = "navi";
     #shell = pkgs.zsh;
     extraGroups = [ "adbusers" "networkmanager" "wheel" "libvirtd" "audio" "dialout" "video" ];
     packages = with pkgs; [

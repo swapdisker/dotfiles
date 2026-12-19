@@ -5,7 +5,7 @@
   imports =
     [ 
       ./hardware-configuration.nix
-      #/home/cisco/musnix
+      #/home/navi/musnix
       ./modules/virtualization.nix
       ./modules/power.nix
       ./modules/audio.nix

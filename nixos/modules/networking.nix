@@ -40,8 +40,18 @@
 
 
    #Enable Bluetooth  
-  hardware.bluetooth.enable = true; # enables support for Bluetooth
-  hardware.bluetooth.powerOnBoot = true; # powers up the default Bluetooth controller on boot
+#  hardware.bluetooth.enable = true; # enables support for Bluetooth
+hardware.bluetooth = {
+  enable = true;
+  input.General = {
+    ClassicBondedOnly = false;
+    UserspaceHID = true;
+  };
+};
+boot.kernelModules = [ "uhid" ]; 
+
+
+ hardware.bluetooth.powerOnBoot = true; # powers up the default Bluetooth controller on boot
   services.blueman.enable = true; # Blueman alternate GUI
 
 
