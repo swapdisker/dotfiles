@@ -12,6 +12,17 @@
 
   hardware.acpilight.enable = true;
 
+  # Hardware video decode/encode (VA-API) on the Lunar Lake iGPU.
+  # Without this, Firefox decodes YouTube on the CPU, which costs a lot of battery.
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver   # iHD VA-API driver
+      vpl-gpu-rt           # oneVPL runtime for Xe-generation GPUs
+    ];
+  };
+  environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
+
   # Maybe needed by swaylock
   security.pam.services.swaylock = {};
   
@@ -44,6 +55,7 @@
     slurp
     adwaita-icon-theme
     pavucontrol
+    libva-utils # vainfo: check hardware video decode
     gnome-keyring # For programs requesting to store secrets
 
     # Required for portals in Niri

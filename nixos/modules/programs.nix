@@ -37,6 +37,9 @@
   programs.firefox = {
      enable = true;
      #package = pkgs.firefox-esr;
+     preferences = {
+       "media.ffmpeg.vaapi.enabled" = true;   # hardware video decoding via VA-API
+     };
    };
   
   programs.tmux = {
