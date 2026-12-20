@@ -136,7 +136,8 @@
     cargo
     #wireshark
     git 
-    busybox
+    pciutils # real lspci (busybox shadowed coreutils with stripped-down versions)
+    usbutils # lsusb
     nodejs
     #opentabletdriver
     #libwacom
