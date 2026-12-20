@@ -39,6 +39,7 @@
      #package = pkgs.firefox-esr;
      preferences = {
        "media.ffmpeg.vaapi.enabled" = true;   # hardware video decoding via VA-API
+       "gfx.webrender.compositor.force-enabled" = true;   # video as its own Wayland layer; remove if you see glitches
      };
    };
   
