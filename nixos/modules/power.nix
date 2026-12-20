@@ -55,7 +55,6 @@ in
   systemd.services.powermode-apply = {
     description = "Apply battery power cap";
     wantedBy = [ "multi-user.target" ];
-    after = [ "tlp.service" ];
     serviceConfig.Type = "oneshot";
     script = "sleep 2; ${powermode}/bin/powermode apply";
   };
