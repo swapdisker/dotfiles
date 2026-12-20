@@ -11,21 +11,17 @@
   boot.loader.efi.canTouchEfiVariables = true;
   zramSwap.enable = true;
 
-  boot = {
-    # This causes TLP to fail and kernel panics related to cpufreq to pop
-    #kernelModules = ["amd_pstate" "amd_pstate_ut"];
-    kernelParams = [
-      
-      "quiet"
-      "splash"
-      "resume_offset=12854528"     
-      #"pcie_aspm=off" # Explicitely disabled.
-                      # Related to: ath11k_pci 0000:02:00.0: msdu_done bit in attention is not set
-                      # If these isolate the kernel panic (BUG), try:
-		      # pcie_aspm=powersave # Does this exist?
-		      # pcie_aspm=force # Forcibly enables ASPM on devices that do not advertise it 
-    ];
-  };
+  # Acer A14-52MT firmware bug: UCSI keeps reporting events for a USB-C
+  # "connector 2" the driver rejects ("bogus connector number in CCI: 2"),
+  # flooding the log ~2x/s and waking the chip. Charging is handled by the EC.
+  # Remove this line if a USB-C port stops charging/working, or after a BIOS fix.
+  boot.blacklistedKernelModules = [ "ucsi_acpi" ];
+
+  boot.kernelParams = [
+    "quiet"
+    "splash"
+    "resume_offset=12854528"   # swapfile offset for hibernation (btrfs /swap/swapfile)
+  ];
 
   # Enables advanced kernel crash logging
   # This will trigger a separate mini-kernel whose only job is to retrieve the kernel dump
@@ -64,7 +60,6 @@
 
   swapDevices = [ { device = "/swap/swapfile"; } ];
   boot.resumeDevice = "/dev/mapper/cryptroot";
-#  boot.kernelParams = [ "resume_offset=12854528" ];
 
 
   #Fix: System cant recover from sleep with a VM running

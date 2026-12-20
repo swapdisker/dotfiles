@@ -82,8 +82,6 @@ environment.systemPackages = [
      kali-ssh = "ssh pisca@localhost -p 22220";
      fixaudio = "systemctl --user restart pipewire pipewire-pulse wireplumber";
      restartotd = "systemctl --user restart opentabletdriver";
-     batt-travel = "sudo tlp setcharge 95 100 BAT0";   # travel
-     batt-desk = "sudo tlp setcharge 85 90 BAT0";    # desk
      batlevel = "upower -i /org/freedesktop/UPower/devices/battery_BAT0 | grep -E 'percentage|energy-rate|time to'"; 
   };
 
