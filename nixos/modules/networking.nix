@@ -51,7 +51,7 @@ hardware.bluetooth = {
 boot.kernelModules = [ "uhid" ]; 
 
 
- hardware.bluetooth.powerOnBoot = true; # powers up the default Bluetooth controller on boot
+ hardware.bluetooth.powerOnBoot = false; # turn on from blueman when needed (saves power)
   services.blueman.enable = true; # Blueman alternate GUI
 
 

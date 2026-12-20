@@ -80,8 +80,8 @@
 
     // Time Module
     "clock#time": {
-        "format": "󱑊 {:%H:%M:%S}",
-        "interval": 1 // Updates every second for the seconds counter
+        "format": "󱑊 {:%H:%M}",
+        "interval": 30 // no seconds: avoids waking the system every second
     },
 
     "backlight": {

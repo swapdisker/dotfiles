@@ -26,7 +26,8 @@ services.upower = {
  # one of "ignore", "poweroff", "reboot", "halt", "kexec", "suspend", "hibernate", "hybrid-sleep", "suspend-then-hibernate", "lock"
   
  # powertop (power saving)
- powerManagement.powertop.enable = true;
+ # Disabled: its --auto-tune fights TLP and re-enables USB autosuspend on the ASIX adapter
+ powerManagement.powertop.enable = false;
 
 
    #Enable auto-cpufreq (power saving)
@@ -96,6 +97,11 @@ services.upower = {
 	  #WIFI_PWR_ON_AC="off";
 	  #WIFI_PWR_ON_BAT="on";
 
+          USB_DENYLIST = "0b95:1790";
+
+          # Wi-Fi power saving on battery; Bluetooth off on battery when nothing is connected
+          WIFI_PWR_ON_BAT = "on";
+          DEVICES_TO_DISABLE_ON_BAT_NOT_IN_USE = "bluetooth";
 	
       };
    };

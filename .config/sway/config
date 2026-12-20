@@ -229,7 +229,7 @@ mode "resize" {
     bindsym Escape mode "default"
 }
 
-output eDP-1 color_profile icc /home/navi/dotfiles/.config/sway/boost-x105.icc
+#output eDP-1 color_profile icc /home/navi/dotfiles/.config/sway/boost-x105.icc
 
 
 bindsym $mod+r mode "resize"

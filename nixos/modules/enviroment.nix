@@ -28,7 +28,7 @@ environment.systemPackages = [
     XDG_SESSION_TYPE = "wayland";
     XDG_CURRENT_DESKTOP = "sway";
     #WLR_NO_HARDWARE_CURSORS = "1";
-    WLR_RENDERER = "vulkan"; 
+    #WLR_RENDERER = "vulkan"; # off: testing power without ICC profile 
  
     # Fix for Java apps 
     _JAVA_AWT_WM_NONREPARENTING = "1";
