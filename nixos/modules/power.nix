@@ -1,6 +1,69 @@
-{ config, pkgs, ...}:
+{ config, pkgs, lib, ...}:
 
+let
+  # powermode: caps the chip's power on battery, with a one-command "game" override.
+  #   powermode game    full power + TLP AC settings, even on battery (for gaming)
+  #   powermode auto    back to normal: TLP auto-switching, power cap on battery
+  #   powermode status  show current mode and limits
+  powermode = pkgs.writeShellScriptBin "powermode" ''
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.tlp ]}:/run/wrappers/bin:$PATH
+    [ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
+
+    FLAG=/run/powermode-game
+    BAT_LONG_W=8;  BAT_SHORT_W=12     # battery: sustained / burst package power (W)
+    AC_LONG_W=30;  AC_SHORT_W=37      # firmware defaults on this Acer
+
+    setlimits() {
+      for z in /sys/class/powercap/intel-rapl-mmio:0 /sys/class/powercap/intel-rapl:0; do
+        [ -d "$z" ] || continue
+        for c in 0 1 2; do
+          [ -f "$z/constraint_''${c}_name" ] || continue
+          case "$(cat "$z/constraint_''${c}_name")" in
+            long_term)  echo $(( $1 * 1000000 )) > "$z/constraint_''${c}_power_limit_uw" 2>/dev/null ;;
+            short_term) echo $(( $2 * 1000000 )) > "$z/constraint_''${c}_power_limit_uw" 2>/dev/null ;;
+          esac
+        done
+      done
+    }
+    on_ac() { [ "$(cat /sys/class/power_supply/ACAD/online 2>/dev/null)" = 1 ]; }
+    apply() {
+      if [ -e "$FLAG" ] || on_ac; then setlimits $AC_LONG_W $AC_SHORT_W
+      else setlimits $BAT_LONG_W $BAT_SHORT_W; fi
+    }
+
+    case "''${1:-status}" in
+      game)  touch "$FLAG"; tlp ac >/dev/null; apply
+             echo "game mode: full power until you run 'powermode auto'" ;;
+      auto)  rm -f "$FLAG"; tlp start >/dev/null; apply
+             echo "auto mode: power cap on battery, full power on AC" ;;
+      apply) apply ;;   # used by udev/resume/boot
+      status|*)
+             if [ -e "$FLAG" ]; then echo "mode: game"; else echo "mode: auto"; fi
+             if on_ac; then echo "power: AC"; else echo "power: battery"; fi
+             z=/sys/class/powercap/intel-rapl-mmio:0
+             for c in 0 1; do
+               [ -f "$z/constraint_''${c}_name" ] && echo "$(cat "$z/constraint_''${c}_name"): $(( $(cat "$z/constraint_''${c}_power_limit_uw") / 1000000 )) W"
+             done ;;
+    esac
+  '';
+in
 {
+  environment.systemPackages = [ powermode ];
+
+  # Re-apply the cap when the charger is plugged/unplugged (after TLP has switched profiles),
+  # at boot and after resume (firmware can reset the limits)
+  systemd.services.powermode-apply = {
+    description = "Apply battery power cap";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "tlp.service" ];
+    serviceConfig.Type = "oneshot";
+    script = "sleep 2; ${powermode}/bin/powermode apply";
+  };
+  services.udev.extraRules = ''
+    SUBSYSTEM=="power_supply", KERNEL=="ACAD", RUN+="${pkgs.systemd}/bin/systemctl start --no-block powermode-apply.service"
+  '';
+  powerManagement.resumeCommands = "${powermode}/bin/powermode apply";
+
   # Lid: suspend on battery, then hibernate after 30 min; just lock on AC
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend-then-hibernate";
@@ -46,7 +109,7 @@
       CPU_MIN_PERF_ON_AC = 0;
       CPU_MAX_PERF_ON_AC = 100;
       CPU_MIN_PERF_ON_BAT = 0;
-      CPU_MAX_PERF_ON_BAT = 70;
+      CPU_MAX_PERF_ON_BAT = 40;
 
       CPU_BOOST_ON_AC = 1;
       CPU_BOOST_ON_BAT = 0;
