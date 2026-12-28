@@ -102,6 +102,9 @@ in
     percentageAction = 5;               # a bit more margin to write the ~3.5 GB image
   };
 
+  # Start UPower at boot, not when an app first asks for it, so battery history has no gaps
+  systemd.services.upower.wantedBy = [ "multi-user.target" ];
+
   # TLP handles all power tuning; these would fight it
   powerManagement.powertop.enable = false;    # --auto-tune re-enables USB autosuspend on the ASIX adapter
   services.power-profiles-daemon.enable = false;
