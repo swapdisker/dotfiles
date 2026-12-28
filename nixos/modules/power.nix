@@ -95,6 +95,32 @@ in
     HibernateMode = "shutdown";   # hibernate = real power-off, so the firmware can't wake it
   };
 
+  # Workaround for systemd bug #38193. The wake-up alarm can ring up to a second before
+  # systemd's own 30-minute timer ends; systemd then thinks a person woke the laptop and
+  # never hibernates. This hook runs right after waking, before systemd checks its timer:
+  # if the timer is about to end, it waits for it. Any other wake-up passes straight through.
+  # Remove it once systemd has the fix (PR #44650).
+  environment.etc."systemd/system-sleep/hibernate-early-wake" = {
+    mode = "0755";
+    text = ''
+      #!${pkgs.runtimeShell}
+      [ "$2" = suspend-then-hibernate ] && [ "$SYSTEMD_SLEEP_ACTION" = suspend ] || exit 0
+      START=/run/hibernate-early-wake
+      DELAY=180000   # HibernateDelaySec (30 min), in hundredths of a second
+      read -r up _ < /proc/uptime   # keeps counting during sleep, e.g. 1234.56
+      now=$(( 10#''${up/./} ))
+      case "$1" in
+        pre)  echo "$now" > "$START" ;;
+        post) [ -r "$START" ] || exit 0
+              left=$(( $(< "$START") + DELAY - now ))
+              if [ "$left" -gt -100 ] && [ "$left" -lt 300 ]; then
+                ${pkgs.coreutils}/bin/sleep "$(( left / 100 + 2 ))"
+              fi ;;
+      esac
+      exit 0
+    '';
+  };
+
   services.upower = {
     enable = true;
     criticalPowerAction = "Hibernate";  # default is HybridSleep, which keeps drawing power on s2idle

@@ -31,6 +31,24 @@
     #  };
     #};
 
+    # DDJ-FLX4: never pick it as the default output/input on its own. Otherwise system audio
+    # (EasyEffects is always running) holds the card and Mixxx can't open it through ALSA.
+    # It can still be selected by hand for other apps.
+    wireplumber.extraConfig."51-ddj-flx4" = {
+      "monitor.alsa.rules" = [
+        {
+          matches = [
+            { "node.name" = "~alsa_output.*DDJ-FLX4.*"; }
+            { "node.name" = "~alsa_input.*DDJ-FLX4.*"; }
+          ];
+          actions.update-props = {
+            "priority.session" = 50;
+            "priority.driver" = 50;
+          };
+        }
+      ];
+    };
+
   };
 
   # Musnix (https://github.com/musnix/musnix)
@@ -48,6 +66,7 @@
   environment.systemPackages = with pkgs; [
     #ardour
     bitwig-studio
+    mixxx # DJing with the DDJ-FLX4 (mapping is built in)
     helm
     #vital
     #tap-plugins
