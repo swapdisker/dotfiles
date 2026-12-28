@@ -19,6 +19,31 @@ environment.systemPackages = [
       git commit -m "$1" && echo "committed: $1"
     fi
   '')
+
+  # dwt: toggle the touchpad's disable-while-typing in sway (off = usable while gaming)
+  #   dwt [toggle|on|off]
+  (pkgs.writeShellApplication {
+    name = "dwt";
+    runtimeInputs = [ pkgs.jq pkgs.libnotify ];
+    text = ''
+      action="''${1:-toggle}"
+
+      if [ "$action" = toggle ]; then
+        current=$(swaymsg -t get_inputs -r \
+          | jq -r 'first(.[] | select(.type == "touchpad") | .libinput.dwt)')
+        if [ "$current" = enabled ]; then action=off; else action=on; fi
+      fi
+
+      case "$action" in
+        on)  swaymsg input type:touchpad dwt enabled;  msg="Normal mode: touchpad blocked while typing" ;;
+        off) swaymsg input type:touchpad dwt disabled; msg="Gaming mode: touchpad always active" ;;
+        *)   echo "usage: dwt [on|off|toggle]" >&2; exit 1 ;;
+      esac
+
+      echo "$msg"
+      notify-send -t 1500 "Touchpad" "$msg" || true
+    '';
+  })
 ];
 
 
@@ -82,7 +107,7 @@ environment.systemPackages = [
      kali-ssh = "ssh pisca@localhost -p 22220";
      fixaudio = "systemctl --user restart pipewire pipewire-pulse wireplumber";
      restartotd = "systemctl --user restart opentabletdriver";
-     batlevel = "upower -i /org/freedesktop/UPower/devices/battery_BAT0 | grep -E 'percentage|energy-rate|time to'"; 
+     batlevel = "upower -i /org/freedesktop/UPower/devices/battery_BAT1 | grep -E 'percentage|energy-rate|time to'"; 
   };
 
 

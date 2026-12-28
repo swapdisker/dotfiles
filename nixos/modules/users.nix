@@ -15,7 +15,7 @@
     isNormalUser = true;
     description = "navi";
     #shell = pkgs.zsh;
-    extraGroups = [ "adbusers" "networkmanager" "wheel" "libvirtd" "audio" "dialout" "video" ];
+    extraGroups = [ "adbusers" "networkmanager" "wheel" "libvirtd" "audio" "dialout" "video" "gamemode" ];
     packages = with pkgs; [
       #kdePackages.kate
       osu-lazer-bin

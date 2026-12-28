@@ -43,6 +43,9 @@
   # Kernel package
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
+  # NTSync: native Windows sync primitives for Wine (/dev/ntsync)
+  boot.kernelModules = [ "ntsync" ];
+
   # Set your time zone.
   time.timeZone = "America/Lima";
 

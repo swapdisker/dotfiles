@@ -22,7 +22,7 @@
     "modules-right": [
 	"tray",	
         "idle_inhibitor",
-        "load",
+        "custom/power",
         "wireplumber",
         "backlight",
         "clock#date",
@@ -68,8 +68,12 @@
         "spacing": 10
     },
 
-    "load": {
-        "format": " {}"
+    // Battery draw in watts (current x voltage), every 10 s
+    "custom/power": {
+        "exec": "awk 'NR==1{c=$1} NR==2{printf \"%.1f W\", c*$1/1e12}' /sys/class/power_supply/BAT1/current_now /sys/class/power_supply/BAT1/voltage_now",
+        "interval": 10,
+        "format": "󱐋 {}",
+        "tooltip": false
     },
 
 

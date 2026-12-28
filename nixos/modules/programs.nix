@@ -33,6 +33,18 @@
     localNetworkGameTransfers.openFirewall = false; # Open ports in the firewall for Steam Local Network Game Transfers
   };  
 
+  # GameMode: performance governor/priority while a game runs (launch with: gamemoderun %command%)
+  programs.gamemode = {
+    enable = true;
+    enableRenice = true;
+  };
+
+  # Gamescope: nested micro-compositor for games (fullscreen, FPS cap, FSR upscaling)
+  programs.gamescope = {
+    enable = true;
+    capSysNice = false; # true breaks launching from Steam (bwrap can't inherit caps)
+  };
+
     # Install firefox
   programs.firefox = {
      enable = true;
@@ -148,7 +160,6 @@
     xournalpp
     loupe
     gh
-    zotero
     #ntfs3g
     #helix
     inputs.nvim-sandboxed.packages.x86_64-linux.default

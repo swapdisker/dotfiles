@@ -1,12 +1,13 @@
 { config, pkgs, lib, ...}:
 
 let
-  # powermode: caps the chip's power on battery, with a one-command "game" override.
+  # powermode: caps the chip's power on battery and keeps the performance cores idle,
+  # with a one-command "game" override.
   #   powermode game    full power + TLP AC settings, even on battery (for gaming)
-  #   powermode auto    back to normal: TLP auto-switching, power cap on battery
+  #   powermode auto    back to normal: TLP auto-switching, power cap and efficiency cores on battery
   #   powermode status  show current mode and limits
   powermode = pkgs.writeShellScriptBin "powermode" ''
-    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.tlp ]}:/run/wrappers/bin:$PATH
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.tlp pkgs.systemd ]}:/run/wrappers/bin:$PATH
     [ "$(id -u)" -eq 0 ] || exec sudo "$0" "$@"
 
     FLAG=/run/powermode-game
@@ -25,21 +26,38 @@ let
         done
       done
     }
+    # Which cores do the work. CPUs 0-3 are performance cores, 4-7 are efficiency cores.
+    # Measured 27 Dec 2026 on video playback: 4-7 only = 7.63 W -> 6.90 W for the whole laptop.
+    # $1 = CPU list, $2 = the same as a hex mask
+    setcores() {
+      for s in user.slice system.slice init.scope; do
+        systemctl set-property --runtime "$s" AllowedCPUs="$1"
+      done
+      echo "$2" > /sys/devices/virtual/workqueue/cpumask
+      echo "$2" > /proc/irq/default_smp_affinity
+      for f in /proc/irq/[0-9]*/smp_affinity; do
+        { echo "$2" > "$f"; } 2>/dev/null || true   # some interrupts can't be moved
+      done
+    }
     on_ac() { [ "$(cat /sys/class/power_supply/ACAD/online 2>/dev/null)" = 1 ]; }
     apply() {
-      if [ -e "$FLAG" ] || on_ac; then setlimits $AC_LONG_W $AC_SHORT_W
-      else setlimits $BAT_LONG_W $BAT_SHORT_W; fi
+      if [ -e "$FLAG" ] || on_ac; then
+        setlimits $AC_LONG_W $AC_SHORT_W; setcores 0-7 ff
+      else
+        setlimits $BAT_LONG_W $BAT_SHORT_W; setcores 4-7 f0
+      fi
     }
 
     case "''${1:-status}" in
       game)  touch "$FLAG"; tlp ac >/dev/null; apply
              echo "game mode: full power until you run 'powermode auto'" ;;
       auto)  rm -f "$FLAG"; tlp start >/dev/null; apply
-             echo "auto mode: power cap on battery, full power on AC" ;;
+             echo "auto mode: power cap and efficiency cores on battery, full power on AC" ;;
       apply) apply ;;   # used by udev/resume/boot
       status|*)
              if [ -e "$FLAG" ]; then echo "mode: game"; else echo "mode: auto"; fi
              if on_ac; then echo "power: AC"; else echo "power: battery"; fi
+             echo "cores in use: $(cat /sys/fs/cgroup/user.slice/cpuset.cpus.effective 2>/dev/null)"
              z=/sys/class/powercap/intel-rapl-mmio:0
              for c in 0 1; do
                [ -f "$z/constraint_''${c}_name" ] && echo "$(cat "$z/constraint_''${c}_name"): $(( $(cat "$z/constraint_''${c}_power_limit_uw") / 1000000 )) W"
@@ -108,7 +126,7 @@ in
       CPU_MIN_PERF_ON_AC = 0;
       CPU_MAX_PERF_ON_AC = 100;
       CPU_MIN_PERF_ON_BAT = 0;
-      CPU_MAX_PERF_ON_BAT = 40;
+      CPU_MAX_PERF_ON_BAT = 100;   # was 40: no saving once the performance cores are idle (measured)
 
       CPU_BOOST_ON_AC = 1;
       CPU_BOOST_ON_BAT = 0;
