@@ -1,4 +1,4 @@
-{ config, pkgs, ... }: 
+{ config, pkgs, inputs, ... }: 
 
 {
 
@@ -66,7 +66,9 @@
   environment.systemPackages = with pkgs; [
     #ardour
     bitwig-studio
-    mixxx # DJing with the DDJ-FLX4 (mapping is built in)
+    # DJing with the DDJ-FLX4 (mapping is built in). From unstable for Mixxx 2.6 (Key Shift
+    # pads, stems); go back to plain `mixxx` once the stable channel has 2.6.
+    inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.mixxx
     helm
     #vital
     #tap-plugins
