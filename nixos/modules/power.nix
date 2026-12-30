@@ -158,7 +158,7 @@ in
       CPU_MAX_PERF_ON_BAT = 100;   # was 40: no saving once the performance cores are idle (measured)
 
       CPU_BOOST_ON_AC = 1;
-      CPU_BOOST_ON_BAT = 0;
+      CPU_BOOST_ON_BAT = 1;   # was 0: felt slow on efficiency cores only; the 8 W cap still applies
 
       # PCIe runtime power management and ASPM
       RUNTIME_PM_ON_AC = "auto";
