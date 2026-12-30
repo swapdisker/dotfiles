@@ -1,7 +1,7 @@
 { config, pkgs, lib, ...}:
 
 let
-  # powermode: caps the chip's power on battery and keeps the performance cores idle,
+  # powermode: caps the chip's power on battery and leaves three of the four performance cores idle,
   # with a one-command "game" override.
   #   powermode game    full power + TLP AC settings, even on battery (for gaming)
   #   powermode auto    back to normal: TLP auto-switching, power cap and efficiency cores on battery
@@ -28,23 +28,25 @@ let
     }
     # Which cores do the work. CPUs 0-3 are performance cores, 4-7 are efficiency cores.
     # Measured 27 Dec 2026 on video playback: 4-7 only = 7.63 W -> 6.90 W for the whole laptop.
-    # $1 = CPU list, $2 = the same as a hex mask
+    # 29 Dec 2026: apps also get one performance core (0), because 4-7 alone hit 100% and froze.
+    # $1 = CPUs for apps, $2 = CPUs for services, $3 = the same as $2 as a hex mask (interrupts)
     setcores() {
-      for s in user.slice system.slice init.scope; do
-        systemctl set-property --runtime "$s" AllowedCPUs="$1"
+      systemctl set-property --runtime user.slice AllowedCPUs="$1"
+      for s in system.slice init.scope; do
+        systemctl set-property --runtime "$s" AllowedCPUs="$2"
       done
-      echo "$2" > /sys/devices/virtual/workqueue/cpumask
-      echo "$2" > /proc/irq/default_smp_affinity
+      echo "$3" > /sys/devices/virtual/workqueue/cpumask
+      echo "$3" > /proc/irq/default_smp_affinity
       for f in /proc/irq/[0-9]*/smp_affinity; do
-        { echo "$2" > "$f"; } 2>/dev/null || true   # some interrupts can't be moved
+        { echo "$3" > "$f"; } 2>/dev/null || true   # some interrupts can't be moved
       done
     }
     on_ac() { [ "$(cat /sys/class/power_supply/ACAD/online 2>/dev/null)" = 1 ]; }
     apply() {
       if [ -e "$FLAG" ] || on_ac; then
-        setlimits $AC_LONG_W $AC_SHORT_W; setcores 0-7 ff
+        setlimits $AC_LONG_W $AC_SHORT_W; setcores 0-7 0-7 ff
       else
-        setlimits $BAT_LONG_W $BAT_SHORT_W; setcores 4-7 f0
+        setlimits $BAT_LONG_W $BAT_SHORT_W; setcores 0,4-7 4-7 f0
       fi
     }
 
